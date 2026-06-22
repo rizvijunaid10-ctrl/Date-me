@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Go Out With Me? ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
+            overflow: hidden;
+            text-align: center;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 35px 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(255, 71, 126, 0.15);
+            max-width: 420px;
+            width: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        h2 {
+            color: #ff477e;
+            margin-bottom: 25px;
+            font-size: 24px;
+            line-height: 1.4;
+        }
+        
+        /* Pure CSS Animated Heart Custom Container (No external link needed!) */
+        .heart-container {
+            font-size: 80px;
+            line-height: 1;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: pulse-heart 1.2s infinite ease-in-out;
+            user-select: none;
+        }
+
+        @keyframes pulse-heart {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 25px;
+            position: relative;
+            height: 50px;
+        }
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+        #yesBtn {
+            background-color: #ff477e;
+            color: white;
+            transition: transform 0.2s;
+        }
+        #yesBtn:active {
+            transform: scale(0.95);
+        }
+        #noBtn {
+            background-color: #84a59d;
+            color: white;
+            position: absolute;
+            transition: all 0.15s ease-out;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .input-group {
+            margin-top: 15px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a4a4a;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffc2d1;
+            border-radius: 12px;
+            outline: none;
+            font-size: 15px;
+            background-color: #fffafb;
+        }
+        input:focus, select:focus {
+            border-color: #ff477e;
+            background-color: white;
+        }
+        #submitBtn {
+            background-color: #ff477e;
+            color: white;
+            width: 100%;
+            margin-top: 25px;
+        }
+        p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STEP 1: Main Proposal Screen -->
+    <div id="proposalCard" class="card">
+        <!-- Bullets-proof CSS Floating Heart -->
+        <div class="heart-container">💝</div>
+        
+        <h2 id="questionText">Will you go on a date with me? 🥺❤️</h2>
+        <div class="btn-group">
+            <button id="yesBtn" onclick="nextStep()">Yes!</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <!-- STEP 2: Date Details Screen (Kab aur Kya khana hai) -->
+    <div id="detailsCard" class="card hidden">
+        <div class="heart-container">✨🥳✨</div>
+        <h2>Yayyy! 🥰 Date fix karte hain!</h2>
+        
+        <div class="input-group">
+            <label for="dateInput">Kab chalna hai? (Select Date & Time)</label>
+            <input type="datetime-local" id="dateInput" required>
+        </div>
+
+        <div class="input-group">
+            <label for="foodInput">Kya khana pasand karoge? 🍕🍔</label>
+            <select id="foodInput">
+                <option value="Pizza & Coke 🍕">Pizza & Coke 🍕</option>
+                <option value="Burgers & Fries 🍔">Burgers & Fries 🍔</option>
+                <option value="Momos & Coffee 🥟">Momos & Coffee 🥟</option>
+                <option value="Candle Light Dinner 🕯️">Proper Candle Light Dinner 🕯️</option>
+                <option value="Chai & Samosa ☕">Stall ki Chai & Samosa ☕</option>
+            </select>
+        </div>
+
+        <button id="submitBtn" onclick="sendResponse()">Done ✨</button>
+    </div>
+
+    <!-- STEP 3: Final Success Screen -->
+    <div id="successCard" class="card hidden">
+        <div class="heart-container">💖🎉</div>
+        <h2>It's a Date! 💖🎉</h2>
+        <p style="color: #4a4a4a; margin-top: 15px;" id="finalMessage"></p>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const proposalCard = document.getElementById('proposalCard');
+        const detailsCard = document.getElementById('detailsCard');
+        const successCard = document.getElementById('successCard');
+
+        // "No" Button Smooth Dodging Logic
+        function moveNoButton() {
+            const padding = 25;
+            
+            const maxX = proposalCard.clientWidth - noBtn.clientWidth - padding;
+            const maxY = proposalCard.clientHeight - noBtn.clientHeight - padding;
+            
+            let randomX = Math.floor(Math.random() * maxX);
+            let randomY = Math.floor(Math.random() * maxY);
+            
+            // To prevent covering the heart sticker or text
+            if (randomY < 140) {
+                randomY += 130; 
+            }
+
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        noBtn.addEventListener('mouseenter', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        function nextStep() {
+            proposalCard.classList.add('hidden');
+            detailsCard.classList.remove('hidden');
+        }
+
+        function sendResponse() {
+            const dateValue = document.getElementById('dateInput').value;
+            const foodValue = document.getElementById('foodInput').value;
+
+            if (!dateValue) {
+                alert("Pehle date aur time toh select karo! 📅");
+                return;
+            }
+
+            const dateObj = new Date(dateValue);
+            const formattedDate = dateObj.toLocaleString('en-US', { 
+                weekday: 'long', 
+                month: 'short', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+
+            detailsCard.classList.add('hidden');
+            successCard.classList.remove('hidden');
+
+            document.getElementById('finalMessage').innerHTML = 
+                `Milte hain <b>${formattedDate}</b> ko!<br>Menu mein <b>${foodValue}</b> fix raha! 😉🚀`;
+        }
+    </script>
+</body>
+</html>
